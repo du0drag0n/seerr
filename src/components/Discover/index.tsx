@@ -300,21 +300,33 @@ const Discover = () => {
               />
             );
             break;
-          case DiscoverSliderType.TMDB_TV_KEYWORD:
+          case DiscoverSliderType.TMDB_TV_KEYWORD: {
+            // lemoncore: data "<keyword ids>;new" limits the row to shows
+            // that first aired in the last 90 days (a rolling "this season").
+            const [keywordIds, keywordMode] = (slider.data ?? '').split(';');
+            const isoDay = (offsetDays: number) =>
+              new Date(Date.now() + offsetDays * 86400000)
+                .toISOString()
+                .split('T')[0];
+            const recentParams =
+              keywordMode === 'new'
+                ? `&firstAirDateGte=${isoDay(-90)}&firstAirDateLte=${isoDay(0)}`
+                : '';
             sliderComponent = (
               <MediaSlider
                 sliderKey={`custom-slider-${slider.id}`}
                 title={slider.title ?? ''}
                 url="/api/v1/discover/tv"
                 extraParams={
-                  slider.data
-                    ? `keywords=${encodeURIExtraParams(slider.data)}`
+                  keywordIds
+                    ? `keywords=${encodeURIExtraParams(keywordIds)}${recentParams}`
                     : ''
                 }
-                linkUrl={`/discover/tv?keywords=${slider.data}`}
+                linkUrl={`/discover/tv?keywords=${keywordIds}${recentParams}`}
               />
             );
             break;
+          }
           case DiscoverSliderType.TMDB_MOVIE_GENRE:
             sliderComponent = (
               <MediaSlider

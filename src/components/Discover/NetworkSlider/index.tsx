@@ -39,6 +39,12 @@ const networks: Network[] = [
     url: '/discover/tv/network/2552',
   },
   {
+    name: 'Crunchyroll',
+    image:
+      'https://image.tmdb.org/t/p/w780_filter(duotone,ffffff,bababa)/qqyXcZlJQKlRmAD1TCKV7mGLQlt.png',
+    url: '/discover/tv/network/1112',
+  },
+  {
     name: 'Hulu',
     image:
       'https://image.tmdb.org/t/p/w780_filter(duotone,ffffff,bababa)/pqUTCleNUiTLAVlelGxUgWn1ELh.png',
