@@ -6295,6 +6295,50 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/TvResult'
+  /discover/anime/mal/{list}:
+    get:
+      summary: MyAnimeList ranking (lemoncore)
+      description: Returns a MyAnimeList anime ranking mapped to TMDB series and movies. Needs MAL_CLIENT_ID.
+      tags:
+        - search
+      parameters:
+        - in: path
+          name: list
+          required: true
+          schema:
+            type: string
+            enum: [airing, popular, upcoming, top]
+        - in: query
+          name: page
+          schema:
+            type: number
+            example: 1
+            default: 1
+        - in: query
+          name: language
+          schema:
+            type: string
+            example: en
+      responses:
+        '200':
+          description: Results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page:
+                    type: number
+                  totalPages:
+                    type: number
+                  totalResults:
+                    type: number
+                  results:
+                    type: array
+                    items:
+                      oneOf:
+                        - $ref: '#/components/schemas/TvResult'
+                        - $ref: '#/components/schemas/MovieResult'
   /discover/trending:
     get:
       summary: Trending movies and TV
