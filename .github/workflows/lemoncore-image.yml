@@ -5,7 +5,7 @@ name: Lemoncore image
 
 on:
   push:
-    branches: [lemoncore]
+    branches: [lemoncore, "lemoncore-test-*"]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: lemoncore-image
+  group: lemoncore-image-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,14 +38,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Only the lemoncore branch moves the deployed tags; lemoncore-test-*
+      # branches publish just their branch-name tag for trial runs.
       - name: Image metadata
         id: meta
         uses: docker/metadata-action@v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=raw,value=lemoncore
-            type=raw,value=${{ steps.v.outputs.version }}-tmdb
+            type=raw,value=lemoncore,enable=${{ github.ref == 'refs/heads/lemoncore' }}
+            type=raw,value=${{ steps.v.outputs.version }}-tmdb,enable=${{ github.ref == 'refs/heads/lemoncore' }}
+            type=ref,event=branch,enable=${{ github.ref != 'refs/heads/lemoncore' }}
             type=sha,prefix=lemoncore-
 
       - name: Build and push

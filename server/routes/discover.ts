@@ -13,6 +13,12 @@ import type {
   GenreSliderItem,
   WatchlistResponse,
 } from '@server/interfaces/api/discoverInterfaces';
+import type { MalListKey } from '@server/lib/lemoncore/malRankings';
+import {
+  MAL_LISTS,
+  getMalRankingPage,
+  malConfigured,
+} from '@server/lib/lemoncore/malRankings';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
 import { mapProductionCompany } from '@server/models/Movie';
@@ -999,6 +1005,41 @@ discoverRoutes.get<Record<string, unknown>, WatchlistResponse>(
         tmdbId: item.tmdbId,
       })),
     });
+  }
+);
+
+// lemoncore: MyAnimeList rankings (see server/lib/lemoncore/malRankings.ts)
+discoverRoutes.get<{ list: string }>(
+  '/anime/mal/:list',
+  async (req, res, next) => {
+    const list = req.params.list as MalListKey;
+    if (!(list in MAL_LISTS)) {
+      return next({ status: 404, message: 'Unknown MyAnimeList ranking.' });
+    }
+    if (!malConfigured()) {
+      return next({
+        status: 503,
+        message: 'MAL_CLIENT_ID is not set, so MyAnimeList rows are disabled.',
+      });
+    }
+    try {
+      const data = await getMalRankingPage({
+        list,
+        page: Math.max(1, Number(req.query.page) || 1),
+        language: (req.query.language as string) ?? req.locale,
+        user: req.user,
+      });
+      return res.status(200).json(data);
+    } catch (e) {
+      logger.debug('Something went wrong retrieving a MyAnimeList ranking', {
+        label: 'API',
+        errorMessage: e.message,
+      });
+      return next({
+        status: 500,
+        message: 'Unable to retrieve the MyAnimeList ranking.',
+      });
+    }
   }
 );
 

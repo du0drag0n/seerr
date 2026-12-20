@@ -22,6 +22,8 @@ export enum DiscoverSliderType {
   TMDB_NETWORK,
   TMDB_MOVIE_STREAMING_SERVICES,
   TMDB_TV_STREAMING_SERVICES,
+  // lemoncore: MyAnimeList ranking; data = airing | popular | upcoming | top
+  MAL_RANKING = 100,
 }
 
 export const defaultSliders: Partial<DiscoverSlider>[] = [

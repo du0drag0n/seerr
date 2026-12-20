@@ -410,6 +410,19 @@ const Discover = () => {
               />
             );
             break;
+          case DiscoverSliderType.MAL_RANKING:
+            sliderComponent = (
+              <MediaSlider
+                sliderKey={`custom-slider-${slider.id}`}
+                title={slider.title ?? ''}
+                url={`/api/v1/discover/anime/mal/${slider.data}`}
+                hideWhenEmpty
+                linkUrl={`/discover/anime/mal/${slider.data}?title=${encodeURIComponent(
+                  slider.title ?? ''
+                )}`}
+              />
+            );
+            break;
         }
 
         if (isEditing) {
